@@ -50,6 +50,9 @@ python odd-jobs/imap-mail/imap_mail.py setup --email you@yandex.ru
 - Binaries are committed so a tool works without a compiler. Sources sit next to them.
 - Personal data lives in a config file that is never committed; every tool ships an
   `.example` config instead, and secrets are kept in the OS credential store.
+- The repo is the home for every reusable chore-fixer: when a new utility appears or an
+  existing one changes, its folder, its README and the table above are updated in the
+  same pass — nothing useful stays only on the maintainer's disk.
 
 ## License
 
