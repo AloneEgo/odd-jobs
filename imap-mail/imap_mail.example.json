@@ -1,0 +1,40 @@
+{
+  "email": "you@yandex.ru",
+  "host": "imap.yandex.ru",
+  "port": 993,
+  "cred_target": "imap-mail:you@yandex.ru",
+  "trash": "Удаленные",
+  "unsubscribe": {
+    "targets": []
+  },
+  "sort": {
+    "order": ["Чеки", "Уведомления", "Рассылки"],
+    "folders": {
+      "Чеки": {
+        "addresses": [],
+        "domains": ["ofd.ru", "pofd.ru", "taxcom.ru", "ofd.yandex.ru", "1-ofd.ru", "o-data.ru"],
+        "subject_re": ["кассовый чек", "ваш чек", "чек на \\d", "^чек "]
+      },
+      "Уведомления": {
+        "addresses": [],
+        "domains": [
+          "gosuslugi.ru",
+          "id.yandex.ru",
+          "mos.ru",
+          "dns-shop.ru",
+          "cdek.ru",
+          "github.com",
+          "accounts.google.com",
+          "microsoft.com",
+          "steampowered.com"
+        ],
+        "subject_re": ["спасибо за ваш заказ", "ваш заказ", "заказ в пути", "создана заявка", "квитанция", "разовый код", "новый вход"]
+      },
+      "Рассылки": {
+        "addresses": [],
+        "domains": ["lenta.com", "ozon.ru", "netology.ru", "stepik.org", "duolingo.com"],
+        "subject_re": ["скидк", "распродаж", "промокод", "дайджест", "выгодн"]
+      }
+    }
+  }
+}

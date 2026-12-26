@@ -12,6 +12,7 @@ The name is the whole idea: odd jobs — the little chores nobody wants to do by
 | Tool | What it does | Platform | Folder |
 |---|---|---|---|
 | **bt-audio** | Reconnects a paired Bluetooth speaker or headphones after sleep, reboot and unlock. Registers a Scheduled Task with three triggers; exits in ~0.1 s when the device is already connected. Uses the same driver call as the "Connect" button in Windows Settings. | Windows 10/11 | [bt-audio](bt-audio/) |
+| **imap-mail** | One Python file for an IMAP mailbox: list/read/search, move/delete/flag, file the Inbox into folders by rules, unsubscribe from mailings via `List-Unsubscribe`. Any IMAP server, Yandex defaults, no dependencies, password in the OS credential manager. | any (Python 3.9+) | [imap-mail](imap-mail/) |
 
 ## How the repo is organised
 
@@ -40,6 +41,8 @@ powershell -ExecutionPolicy Bypass -File odd-jobs\bt-audio\install.ps1
   does its job and exits.
 - One folder per tool, its own README, its own exit codes.
 - Binaries are committed so a tool works without a compiler. Sources sit next to them.
+- Personal data lives in a config file that is never committed; every tool ships an
+  `.example` config instead, and secrets are kept in the OS credential store.
 
 ## License
 
