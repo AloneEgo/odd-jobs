@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>odd-jobs — small Windows utilities that take routine friction out of the way</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0d1117; color: #c9d1d9; font: 17px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { color: #f0f6fc; font-size: 36px; margin: 0 0 12px; }
+  h2 { color: #f0f6fc; font-size: 22px; margin: 36px 0 12px; }
+  .lead { font-size: 19px; color: #e6edf3; margin: 0 0 8px; }
+  img { width: 100%; height: auto; margin: 28px 0 8px; border-radius: 10px; }
+  pre { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 14px 16px; overflow-x: auto; font: 14px/1.5 Consolas, monospace; }
+  code { font-family: Consolas, monospace; }
+  a { color: #58a6ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #30363d; vertical-align: top; }
+  th { color: #f0f6fc; }
+  .dim { color: #8b949e; font-size: 14px; margin-top: 32px; }
+  .links { margin-top: 28px; font-size: 17px; }
+  .links a { margin-right: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>odd-jobs</h1>
+  <p class="lead">Windows forgets your Bluetooth speaker after sleep and asks you to press "Connect" by hand — this repo removes that kind of annoyance.</p>
+  <p>Small tools, one folder each: set it up once and forget it. A tool finishes in a fraction of a second, leaves no background process behind and needs no administrator rights unless its README says so.</p>
+
+  <img src="screenshot.png" alt="bt-audio: real output on Windows 11">
+
+  <h2>Tools</h2>
+  <table>
+    <tr><th>Tool</th><th>What it does</th><th>Platform</th></tr>
+    <tr><td><a href="https://github.com/AloneEgo/odd-jobs/tree/main/bt-audio"><b>bt-audio</b></a></td><td>Reconnects a paired Bluetooth speaker or headphones after sleep, reboot and unlock. Registers a Scheduled Task with three triggers; exits in ~0.1 s when the device is already connected.</td><td>Windows 10/11</td></tr>
+    <tr><td><a href="https://github.com/AloneEgo/odd-jobs/tree/main/imap-mail"><b>imap-mail</b></a></td><td>One Python file for an IMAP mailbox: list/read/search, move/delete/flag, file the Inbox by rules, unsubscribe via <code>List-Unsubscribe</code>. No dependencies; password in the OS credential manager.</td><td>any, Python 3.9+</td></tr>
+  </table>
+
+  <h2>Install a tool</h2>
+  <pre>git clone https://github.com/AloneEgo/odd-jobs.git
+powershell -ExecutionPolicy Bypass -File odd-jobs\bt-audio\install.ps1</pre>
+  <p>For <code>imap-mail</code>, Python 3.9+ is the only requirement:</p>
+  <pre>git clone https://github.com/AloneEgo/odd-jobs.git
+cp odd-jobs/imap-mail/imap_mail.example.json odd-jobs/imap-mail/imap_mail.json
+python odd-jobs/imap-mail/imap_mail.py setup --email you@yandex.ru</pre>
+
+  <p class="links">
+    <a href="https://github.com/AloneEgo/odd-jobs">GitHub</a>
+    <a href="https://github.com/AloneEgo/odd-jobs/releases">Releases</a>
+    <a href="https://github.com/AloneEgo/odd-jobs/blob/main/README.md">README</a>
+  </p>
+
+  <p class="dim">MIT — see <a href="https://github.com/AloneEgo/odd-jobs/blob/main/LICENSE">LICENSE</a>. No personal data, no background daemons, binaries next to sources.</p>
+</main>
+</body>
+</html>

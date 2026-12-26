@@ -4,6 +4,8 @@ Reconnects a paired Bluetooth speaker or headphones on Windows — after sleep, 
 reboot, after the lock screen — so you never have to open Settings and press
 "Connect" again.
 
+![bt-audio — real output on Windows 11](../docs/screenshot.png)
+
 Windows often leaves the A2DP endpoint of a paired speaker in state `unplugged`
 (registry `DeviceState=8`) after a resume, even though the speaker is on and in
 range. `bt-audio` sends the same request to the Bluetooth audio driver that the

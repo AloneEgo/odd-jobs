@@ -1,9 +1,8 @@
 # odd-jobs
 
-Small utilities that take routine friction out of the way. One annoyance, one tiny
-tool: set it up once and forget it. Each tool finishes in a fraction of a second,
-leaves no background process behind and needs no administrator rights unless its
-README says so.
+**Windows forgets your Bluetooth speaker after sleep and asks you to press "Connect" by hand — this repo removes that kind of annoyance.** Small tools, one folder each: set it up once and forget it. A tool finishes in a fraction of a second, leaves no background process behind and needs no administrator rights unless its README says so.
+
+![bt-audio — real output on Windows 11](docs/screenshot.png)
 
 The name is the whole idea: odd jobs — the little chores nobody wants to do by hand.
 
@@ -31,6 +30,14 @@ Clone the repo and follow the tool's own README, e.g. for `bt-audio`:
 ```powershell
 git clone https://github.com/AloneEgo/odd-jobs.git
 powershell -ExecutionPolicy Bypass -File odd-jobs\bt-audio\install.ps1
+```
+
+For `imap-mail`, Python 3.9+ is the only requirement (config is copied from the shipped example):
+
+```bash
+git clone https://github.com/AloneEgo/odd-jobs.git
+cp odd-jobs/imap-mail/imap_mail.example.json odd-jobs/imap-mail/imap_mail.json
+python odd-jobs/imap-mail/imap_mail.py setup --email you@yandex.ru
 ```
 
 ## Rules for this repo
