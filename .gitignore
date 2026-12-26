@@ -1,0 +1,6 @@
+# logs and scratch produced at runtime
+*.log
+*.tmp
+task*.xml
+__pycache__/
+.venv/
