@@ -20,6 +20,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 _URL_RE = re.compile(r"https?://\S+")
 # 0xC000013A = STATUS_CONTROL_C_EXIT (unsigned / signed forms)
@@ -61,6 +62,38 @@ def first_url(text: str) -> str:
     return m.group(0) if m else text
 
 
+_VIDEO_EXTS = (".mp4", ".mkv", ".webm", ".mov")
+
+
+def _video_id_from_url(url: str) -> str:
+    """Best-effort id from a URL: ?v=…, /shorts/<id>, /reel/<id>, /video/<id>, last path part."""
+    p = urlparse(url)
+    q = parse_qs(p.query).get("v")
+    if q and q[0]:
+        return q[0]
+    parts = [s for s in p.path.split("/") if s]
+    return parts[-1] if parts else ""
+
+
+def _resolve_path(lines: list[str], outdir: Path, url: str) -> Path | None:
+    """Find the file yt-dlp said it produced: printed path → printed candidates → id glob."""
+    printed = Path(lines[0])
+    if printed.is_file():
+        return printed
+    # some extractors print the path before merging; take the last existing candidate
+    cands = [Path(ln) for ln in lines if ln.lower().endswith(_VIDEO_EXTS)]
+    for c in reversed(cands):
+        if c.is_file():
+            return c
+    vid = _video_id_from_url(url)
+    if vid:
+        matches = [f for f in outdir.glob(f"*{vid}*")
+                   if f.is_file() and f.suffix.lower() in _VIDEO_EXTS]
+        if matches:
+            return max(matches, key=lambda f: f.stat().st_mtime)
+    return None
+
+
 def run_one(ytdlp: list[str], url: str, args) -> tuple[dict, int]:
     outdir = Path(args.outdir).expanduser()
     outdir.mkdir(parents=True, exist_ok=True)
@@ -80,16 +113,19 @@ def run_one(ytdlp: list[str], url: str, args) -> tuple[dict, int]:
         argv += ["--cookies", args.cookies]
     argv.append(url)
 
-    # On Windows a console-less parent (pythonw / Task Scheduler) occasionally makes the
-    # yt-dlp child die silently with 0xC000013A (STATUS_CONTROL_C_EXIT) — retry those.
+    # Retries: (a) on Windows a console-less parent (pythonw / Task Scheduler) occasionally
+    # makes the yt-dlp child die silently with 0xC000013A (STATUS_CONTROL_C_EXIT);
+    # (b) rare runs exit 0 and print a path whose file cannot be found — run again once/twice.
     for attempt in range(3):
         proc = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace",
                               creationflags=_NO_WINDOW)
+        lines = [ln.strip() for ln in (proc.stdout or "").splitlines() if ln.strip()]
         silent_ctrl_c = proc.returncode in _CRASH_CODES and not (proc.stderr or "").strip()
-        if not silent_ctrl_c or attempt == 2:
-            break
-        time.sleep(1.0)
-    lines = [ln.strip() for ln in (proc.stdout or "").splitlines() if ln.strip()]
+        missing_after_success = proc.returncode == 0 and bool(lines) and _resolve_path(lines, outdir, url) is None
+        if attempt < 2 and (silent_ctrl_c or missing_after_success):
+            time.sleep(1.0)
+            continue
+        break
     if proc.returncode != 0 or not lines:
         err = (proc.stderr or proc.stdout or "").strip().splitlines()
         msg = err[-1] if err else f"yt-dlp exited with code {proc.returncode}"
@@ -97,14 +133,11 @@ def run_one(ytdlp: list[str], url: str, args) -> tuple[dict, int]:
             return {"ok": False, "url": url, "error": f"video is larger than {args.max_mb} MB (try --max-height 480)"}, 4
         return {"ok": False, "url": url, "error": msg[:400]}, 3
 
-    path = Path(lines[0])
     title = lines[1] if len(lines) > 1 else ""
-    if not path.is_file():
-        # some extractors print the path before merging; take the last existing candidate
-        cands = [Path(ln) for ln in lines if ln.lower().endswith((".mp4", ".mkv", ".webm", ".mov"))]
-        path = next((c for c in reversed(cands) if c.is_file()), path)
-    if not path.is_file():
-        return {"ok": False, "url": url, "error": "yt-dlp reported success but the file is missing"}, 3
+    path = _resolve_path(lines, outdir, url)
+    if path is None:
+        return {"ok": False, "url": url,
+                "error": f"yt-dlp reported success but the file is missing: {lines[0][:200]}"}, 3
     size_mb = round(path.stat().st_size / (1024 * 1024), 2)
     if args.max_mb > 0 and size_mb > args.max_mb:
         return {"ok": False, "url": url, "error": f"downloaded file is {size_mb} MB, over the {args.max_mb} MB limit",
