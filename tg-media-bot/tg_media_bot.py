@@ -379,6 +379,8 @@ def handle_update(update: dict) -> str | None:
         log.info("ignored chat %s", chat_id)
         return "ignored-chat"
     text = msg.get("text") or msg.get("caption") or ""
+    kinds = [k for k in ("text", "caption", "voice", "video_note", "video", "audio", "photo") if msg.get(k)]
+    log.info("msg %s in %s: %s", msg.get("message_id"), chat_id, ",".join(kinds) or "other")
     urls = video_urls(text)
     if urls:
         for url in urls:
