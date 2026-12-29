@@ -24,6 +24,9 @@ from pathlib import Path
 _URL_RE = re.compile(r"https?://\S+")
 # 0xC000013A = STATUS_CONTROL_C_EXIT (unsigned / signed forms)
 _CRASH_CODES = {0xC000013A, 0xC000013A - 0x100000000}
+# Without this a console-less parent (pythonw / Scheduled Task) makes Windows pop up a
+# visible console window for the yt-dlp child.
+_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
 
 
 def find_ytdlp() -> list[str] | None:
@@ -80,7 +83,8 @@ def run_one(ytdlp: list[str], url: str, args) -> tuple[dict, int]:
     # On Windows a console-less parent (pythonw / Task Scheduler) occasionally makes the
     # yt-dlp child die silently with 0xC000013A (STATUS_CONTROL_C_EXIT) — retry those.
     for attempt in range(3):
-        proc = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        proc = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              creationflags=_NO_WINDOW)
         silent_ctrl_c = proc.returncode in _CRASH_CODES and not (proc.stderr or "").strip()
         if not silent_ctrl_c or attempt == 2:
             break
