@@ -18,9 +18,12 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 _URL_RE = re.compile(r"https?://\S+")
+# 0xC000013A = STATUS_CONTROL_C_EXIT (unsigned / signed forms)
+_CRASH_CODES = {0xC000013A, 0xC000013A - 0x100000000}
 
 
 def find_ytdlp() -> list[str] | None:
@@ -74,7 +77,14 @@ def run_one(ytdlp: list[str], url: str, args) -> tuple[dict, int]:
         argv += ["--cookies", args.cookies]
     argv.append(url)
 
-    proc = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    # On Windows a console-less parent (pythonw / Task Scheduler) occasionally makes the
+    # yt-dlp child die silently with 0xC000013A (STATUS_CONTROL_C_EXIT) — retry those.
+    for attempt in range(3):
+        proc = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        silent_ctrl_c = proc.returncode in _CRASH_CODES and not (proc.stderr or "").strip()
+        if not silent_ctrl_c or attempt == 2:
+            break
+        time.sleep(1.0)
     lines = [ln.strip() for ln in (proc.stdout or "").splitlines() if ln.strip()]
     if proc.returncode != 0 or not lines:
         err = (proc.stderr or proc.stdout or "").strip().splitlines()
