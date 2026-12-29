@@ -4,3 +4,9 @@
 task*.xml
 __pycache__/
 .venv/
+
+# secrets and runtime state of tg-media-bot
+.env
+state.json
+tg-media-bot/out/
+tg-media-bot/tmp/
