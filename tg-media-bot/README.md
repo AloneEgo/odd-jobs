@@ -27,7 +27,19 @@ Only chats listed in `TG_MEDIA_ALLOWED_CHATS` are served (empty list = any chat)
 3. `cp .env.example .env` and fill it in (`TG_MEDIA_BOT_TOKEN`, `TG_MEDIA_ALLOWED_CHATS`,
    `TG_MEDIA_STT_CMD`, see the file).
 4. `python tg_media_bot.py` — run it in a console, or register a Scheduled Task
-   (`pythonw.exe tg_media_bot.py`, working dir = this folder) for autostart.
+   (`pythonw.exe tg_media_bot.py`, working dir = this folder) for autostart:
+
+   ```powershell
+   $a = New-ScheduledTaskAction -Execute "C:\Tools\python-3.14\pythonw.exe" `
+        -Argument "C:\Tools\tg-media-bot\tg_media_bot.py" `
+        -WorkingDirectory "C:\Tools\tg-media-bot"
+   $t = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+   Register-ScheduledTask -TaskName "TgMediaBot" -Action $a -Trigger $t -Force
+   Start-ScheduledTask -TaskName "TgMediaBot"
+   ```
+
+   Log line `tg-media-bot started; allowed chats: …` in `bot.log` confirms it came up;
+   `409 Conflict` in the log means a second copy of the bot is running — kill the older one.
 
 Requirements: Python 3.9+ (standard library only), [link-video](../link-video/) with yt-dlp,
 and a local STT command (any tool with the interface `STT_CMD INPUT OUTPUT --language ru`;
