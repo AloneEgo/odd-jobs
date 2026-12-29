@@ -123,6 +123,14 @@ def main() -> int:
     ap.add_argument("--json", action="store_true", help="pretty-print the JSON result")
     args = ap.parse_args()
 
+    # stdout may be cp1251 (pythonw/Task Scheduler child on a Russian Windows): video titles
+    # with emoji/CJK broke print() with UnicodeEncodeError. JSON is UTF-8 for our callers anyway.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
     ytdlp = find_ytdlp()
     if not ytdlp:
         print(json.dumps({"ok": False, "error": "yt-dlp not found: pip install yt-dlp or set YTDLP"}, ensure_ascii=False))
