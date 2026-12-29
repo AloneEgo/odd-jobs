@@ -10,3 +10,6 @@ __pycache__/
 state.json
 tg-media-bot/out/
 tg-media-bot/tmp/
+alice-relay/config.json
+alice-relay/journal.jsonl
+alice-relay/journal.jsonl.tmp

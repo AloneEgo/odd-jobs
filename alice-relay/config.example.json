@@ -1,0 +1,41 @@
+{
+  "host": "127.0.0.1",
+  "port": 8788,
+
+  "_comment_secret_path": "секретный путь в URL: https://<туннель>/<secret_path>. Яндекс.Диалоги шлют POST только сюда; чужой путь — 404",
+  "secret_path": "change-me-7f3a9c",
+
+  "_comment_skill_id": "если задан — запросы с чужим session.skill_id отбрасываются (403)",
+  "skill_id": "",
+
+  "_comment_yandex_users": "необязательно: user_id аккаунта Яндекса -> ключ человека. Нужно, если у людей разные аккаунты, для «прочитай» — чьи сообщения. Пусто — говорящий = противоположный получателю",
+  "yandex_users": {},
+
+  "_comment_send_command": "argv команды доставки; подстановки: {to}, {from}, {from_name}, {text}, {message}. Пример — мост tg_bridge.py (адаптер под свой мессенджер пиши сам)",
+  "send_command": [
+    "python",
+    "C:/Users/me/bin/tg_bridge.py",
+    "--to", "{to}",
+    "--text", "{text}",
+    "--from-name", "{from_name}"
+  ],
+  "send_timeout": 3.5,
+
+  "journal": "journal.jsonl",
+  "log": "relay.log",
+
+  "people": {
+    "oleg": {
+      "name": "Олег",
+      "dative": "Олегу",
+      "genitive": "Олега",
+      "aliases": ["олег", "олегу", "олега", "олегом"]
+    },
+    "anya": {
+      "name": "Аня",
+      "dative": "Ане",
+      "genitive": "Ани",
+      "aliases": ["аня", "ане", "аню", "аней", "анею"]
+    }
+  }
+}
