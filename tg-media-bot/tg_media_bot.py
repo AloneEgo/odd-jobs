@@ -28,6 +28,7 @@ import logging
 import logging.handlers
 import os
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -293,6 +294,24 @@ def download_link(url: str) -> dict:
     return {"ok": False, "url": url, "error": tail or f"link_video.py exited {proc.returncode}"}
 
 
+def has_audio(path: str) -> bool | None:
+    """True/False by ffprobe (bundled tools dir first); None when ffprobe is unavailable."""
+    cands = [Path(sys.executable).resolve().parent.parent.parent / "tools" / "ffmpeg-9.0.1-win32-x64" / "bin" / "ffprobe.exe"]
+    cands += list((Path(sys.executable).resolve().parent.parent.parent / "tools").glob("ffmpeg*/bin/ffprobe.exe"))
+    found = next((str(c) for c in cands if c.is_file()), None) or shutil.which("ffprobe")
+    if not found:
+        return None
+    try:
+        p = subprocess.run([found, "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
+                            "-of", "csv=p=0", str(path)], capture_output=True, text=True,
+                           timeout=60, creationflags=NO_WINDOW)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if p.returncode != 0:
+        return None
+    return bool((p.stdout or "").strip())
+
+
 def handle_link(msg: dict, url: str) -> None:
     log.info("link: %s", url)
     res = download_link(url)
@@ -304,7 +323,14 @@ def handle_link(msg: dict, url: str) -> None:
         reply_video(msg, path)
         log.info("video sent: %s (%.1f MB)", path, Path(path).stat().st_size / 1048576)
     except Exception as exc:
-        reply_error(msg, "Не отправилось", f"{type(exc).__name__}: {exc}"[:300])
+        reply_error(msg, "Не отправлялось", f"{type(exc).__name__}: {exc}"[:300])
+        return
+    if has_audio(path) is False:
+        log.warning("video sent WITHOUT audio: %s", path)
+        try:
+            reply_text(msg, "\u26a0\ufe0f \u0412 \u044d\u0442\u043e\u043c \u0444\u0430\u0439\u043b\u0435 \u043d\u0435\u0442 \u0437\u0432\u0443\u043a\u043e\u0432\u043e\u0439 \u0434\u043e\u0440\u043e\u0436\u043a\u0438 (yt-dlp \u043d\u0435 \u0441\u043a\u043b\u0435\u0438\u043b \u0430\u0443\u0434\u0438\u043e).")
+        except Exception:
+            log.exception("could not send the no-audio notice")
 
 
 # ── speech → text ─────────────────────────────────────────────────────────────
