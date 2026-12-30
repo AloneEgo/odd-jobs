@@ -328,8 +328,8 @@ class Relay:
             pname = self.people[recipient]["dative"]
             if ok:
                 short = text if len(text) <= 180 else text[:180] + "…"
-                return self.reply(f"Отправлено {pname}: {short}", end=False)
-            return self.reply(f"Не получилось отправить {pname}. Проверь связь или настройки.", end=False)
+                return self.reply(f"Отправлено {pname}: {short}", end=True)
+            return self.reply(f"Не получилось отправить {pname}. Проверь связь или настройки.", end=True)
 
         # 3. чтение
         is_read, whose = self.parse_read(utterance)

@@ -114,9 +114,9 @@ t("«передай сообщение» (имя навыка) → привет�
   assert.equal(r.response.end_session, false);
 });
 
-t("после отправки сессия остаётся открытой; «пока» закрывает", async () => {
-  const r = await say("передай Ане сессия открыта");
-  assert.equal(r.response.end_session, false);
+t("после отправки сессия закрывается; «пока» закрывает", async () => {
+  const r = await say("передай Ане сессия закрыта");
+  assert.equal(r.response.end_session, true);
   const r2 = await say("пока");
   assert.equal(r2.response.text, "Пока.");
   assert.equal(r2.response.end_session, true);

@@ -195,12 +195,11 @@ async function handle(body, env, ctx) {
     const savePromise = saveJournal(env, rows);
     if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(savePromise); else await savePromise;
     const pname = PEOPLE[recipient].dative;
-    // сессию не закрываем: следующее «передай …» — без повторного запуска навыка
     if (ok) {
       const short = text.length <= 180 ? text : text.slice(0, 180) + "…";
-      return reply(`Отправлено ${pname}: ${short}`, null, { end: false });
+      return reply(`Отправлено ${pname}: ${short}`, null, { end: true });
     }
-    return reply(`Не получилось отправить ${pname}. Проверь связь или настройки.`, null, { end: false });
+    return reply(`Не получилось отправить ${pname}. Проверь связь или настройки.`, null, { end: true });
   }
 
   const { isRead, whose } = parseRead(utterance);
