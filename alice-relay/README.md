@@ -101,3 +101,9 @@ chosen by recipient (the recipient's own bot writes to the recipient's chat).
 - A made-up skill name can take Yandex 2–3 weeks to learn; pick a plain name.
 - The journal keeps delivered texts in `journal.jsonl` (git-ignored) so
   «прочитай» has something to read.
+
+## Icon
+
+`icon.png` (512×512) and `icon_224.png` (224×224 — the minimum the Yandex
+catalogue asks for): a white speech bubble with three dots on a violet
+gradient. Redraw: `python icon.py` (Pillow).
