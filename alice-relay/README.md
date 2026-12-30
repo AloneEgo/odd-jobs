@@ -43,6 +43,43 @@ certificate within 4.5 seconds. Behind a home NAT that means a reverse tunnel
 with a stable URL: Cloudflare Tunnel with your own domain, an ngrok static
 domain, or a VPS with a reverse proxy. A tunnel with a changing URL forces you
 to edit the skill's backend URL in the Yandex console after every restart.
+A Cloudflare *quick* tunnel (`cloudflared tunnel --url`) gave a hostname that
+never resolved (NXDOMAIN) from this machine — do not rely on it.
+
+## Variant B: Cloudflare Workers (no PC, stable URL)
+
+`worker.js` is the same dialogue as a Cloudflare Worker: nothing runs at home,
+the address `https://<script>.<subdomain>.workers.dev/<SECRET_PATH>` is stable,
+and the journal («прочитай») lives in a Workers KV namespace. Free plan is
+enough (100k requests/day, 1k KV writes/day).
+
+Files: `worker.js`, `test-worker.mjs` — off-line checks, run `node test-worker.mjs`.
+
+Deploy through the Cloudflare API (Global API Key: `X-Auth-Email` +
+`X-Auth-Key`):
+
+1. Workers subdomain: `PUT /accounts/<acc>/workers/subdomain`
+   `{"subdomain": "aloneego-alice"}` (once per account).
+2. KV namespace: `POST /accounts/<acc>/storage/kv/namespaces`
+   `{"title": "alice-relay-journal"}` → `namespace_id`.
+3. Upload the script: `PUT /accounts/<acc>/workers/scripts/<name>`, multipart
+   with a `metadata` part (`{"main_module":"worker.js","compatibility_date":"2026-12-01",
+   "bindings":[{"type":"plain_text","name":"CHAT_OLEG","text":"254099010"},
+   {"type":"plain_text","name":"CHAT_ANYA","text":"189838880"},
+   {"type":"kv_namespace","name":"JOURNAL","namespace_id":"<id>"}]}`) and a
+   `worker.js` file part with type `application/javascript+module`.
+4. Secrets — JSON body works (the multipart form is rejected with
+   «Could not parse request body»): `PUT …/scripts/<name>/secrets`
+   `{"name":"TG_TOKEN_OLEG","text":"…","type":"secret_text"}`; same for
+   `TG_TOKEN_ANYA` and `SECRET_PATH`.
+5. Expose: `POST …/scripts/<name>/subdomain` `{"enabled": true}`.
+6. Check: `GET https://<name>.<subdomain>.workers.dev/` → `alice-relay ok`.
+   Workers on `*.workers.dev` answer 200 from Russian networks (checked via
+   check-host.net nodes ru1–ru5).
+
+Telegram from a Worker: plain `fetch('https://api.telegram.org/bot<token>/sendMessage')`
+with a JSON body; the message is prefixed `📨 <кто> → <кому>:`, the sender bot is
+chosen by recipient (the recipient's own bot writes to the recipient's chat).
 
 ## Register the skill
 
