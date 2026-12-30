@@ -105,5 +105,6 @@ chosen by recipient (the recipient's own bot writes to the recipient's chat).
 ## Icon
 
 `icon.png` (512×512) and `icon_224.png` (224×224 — the minimum the Yandex
-catalogue asks for): a white speech bubble with three dots on a violet
+catalogue asks for): a switchboard operator — white figure in a yellow
+headset with a microphone — and a speech bubble with three dots on a violet
 gradient. Redraw: `python icon.py` (Pillow).
