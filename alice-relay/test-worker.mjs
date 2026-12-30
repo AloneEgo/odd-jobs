@@ -110,8 +110,16 @@ t("«прочитай от Ани» — только от Ани", async () => {
 
 t("«передай сообщение» (имя навыка) → приветствие", async () => {
   const r = await say("передай сообщение");
-  assert.match(r.response.text, /^Передаю сообщения\./);
+  assert.equal(r.response.text, "Кому передать?");
   assert.equal(r.response.end_session, false);
+});
+
+t("после отправки сессия остаётся открытой; «пока» закрывает", async () => {
+  const r = await say("передай Ане сессия открыта");
+  assert.equal(r.response.end_session, false);
+  const r2 = await say("пока");
+  assert.equal(r2.response.text, "Пока.");
+  assert.equal(r2.response.end_session, true);
 });
 
 t("ping (проверка живости от Диалогов) → pong", async () => {
@@ -127,7 +135,8 @@ t("«помощь»", async () => {
 
 t("пустая новая сессия → подсказка", async () => {
   const r = await say("");
-  assert.match(r.response.text, /^Передаю сообщения\./);
+  assert.equal(r.response.text, "Кому передать?");
+  assert.equal(r.response.end_session, false);
 });
 
 t("чужой путь → 404", async () => {

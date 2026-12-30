@@ -38,7 +38,7 @@ READ_WORDS = (
     "есть сообщения", "сообщения", "что мне писали", "что передавали",
     "почта", "послушай",
 )
-CANCEL_WORDS = ("отмена", "отмени", "стоп", "ничего", "хватит", "выход", "выйти")
+CANCEL_WORDS = ("отмена", "отмени", "стоп", "ничего", "хватит", "выход", "выйти", "пока")
 HELP_WORDS = ("помощь", "помоги", "что ты умеешь", "что умеешь", "help", "навык")
 LEAD_WORDS = ("что", "чтобы", "чтоб", "как", "мол", "дескать", "следующее", "такое")
 # фразы, которыми Яндекс может позвать навык по имени: отвечаем приветствием, а не «не понял»
@@ -245,6 +245,9 @@ class Relay:
             body["session_state"] = state
         return body
 
+    def greeting(self) -> str:
+        return "Кому передать?"
+
     def help_text(self) -> str:
         names = " или ".join(p["dative"] for p in self.people.values())
         return (
@@ -271,14 +274,16 @@ class Relay:
         mapped_speaker = (self.cfg.get("yandex_users") or {}).get(user_id)
 
         if session.get("new") and not low:
-            return self.reply(self.help_text(), end=False)
+            return self.reply(self.greeting(), end=False)
         if low.strip() == "" and not sess_state:
-            return self.reply(self.help_text(), end=False)
+            return self.reply(self.greeting(), end=False)
 
         # 1. отправка: глагол + адресат
         recipient, text = self.parse_send(utterance)
         if recipient is None and not sess_state.get("step") and low in SKILL_NAME_LOW:
-            return self.reply(self.help_text(), end=False)
+            return self.reply(self.greeting(), end=False)
+        if low in CANCEL_WORDS and sess_state.get("step") != "await_text":
+            return self.reply("Пока.", end=True)
 
         # 2. состояние «жду текст»
         if recipient is None and sess_state.get("step") == "await_text":
@@ -323,8 +328,8 @@ class Relay:
             pname = self.people[recipient]["dative"]
             if ok:
                 short = text if len(text) <= 180 else text[:180] + "…"
-                return self.reply(f"Отправлено {pname}: {short}", end=True)
-            return self.reply(f"Не получилось отправить {pname}. Проверь связь или настройки.", end=True)
+                return self.reply(f"Отправлено {pname}: {short}", end=False)
+            return self.reply(f"Не получилось отправить {pname}. Проверь связь или настройки.", end=False)
 
         # 3. чтение
         is_read, whose = self.parse_read(utterance)
