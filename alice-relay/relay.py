@@ -25,6 +25,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 VERSION = "1.0.0"
+# Без CREATE_NO_WINDOW дочерняя консольная команда всплывает видимым окном,
+# когда relay запущен без консоли (pythonw, Task Scheduler, планшет Алисы).
+_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
 
 SEND_VERBS = (
     "передай", "передать", "скажи", "сказать", "сообщи", "сообщить",
@@ -156,7 +159,7 @@ class Relay:
         try:
             proc = subprocess.run(
                 argv, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                timeout=timeout, shell=False,
+                timeout=timeout, shell=False, creationflags=_NO_WINDOW,
             )
         except subprocess.TimeoutExpired:
             # команда могла успеть отправить: не роняем, сообщаем честно
