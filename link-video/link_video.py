@@ -88,7 +88,7 @@ def _resolve_path(lines: list[str], outdir: Path, url: str) -> Path | None:
     vid = _video_id_from_url(url)
     if vid:
         matches = [f for f in outdir.glob(f"*{vid}*")
-                   if f.is_file() and f.suffix.lower() in _VIDEO_EXTS]
+                   if f.is_file() and f.suffix.lower() in _VIDEO_EXTS and not re.search(r"\.f\d+$", f.stem)]
         if matches:
             return max(matches, key=lambda f: f.stat().st_mtime)
     return None
