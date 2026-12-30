@@ -57,7 +57,7 @@ def run() -> None:
     r = relay_mod.Relay(cfg(), OUT)
     # 1. старт сессии
     a = r.handle(req("", new=True))["response"]
-    assert a["end_session"] is False and "телеграф" in a["text"].lower(), a
+    assert a["end_session"] is False and "передаю сообщения" in a["text"].lower(), a
 
     # 2. сразу текст — отправка Ане
     a = r.handle(req("передай Ане я задержусь на работе", new=True))["response"]

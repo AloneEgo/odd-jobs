@@ -13,6 +13,8 @@ const READ_WORDS = ["прочитай", "прочти", "проверь", "вх�
 const CANCEL_WORDS = ["отмена", "отмени", "стоп", "ничего", "хватит", "выход", "выйти"];
 const HELP_WORDS = ["помощь", "помоги", "что ты умеешь", "что умеешь", "help", "навык"];
 const LEAD_WORDS = ["что", "чтобы", "чтоб", "как", "мол", "дескать", "следующее", "такое"];
+// фразы, которыми Яндекс может позвать навык по имени: отвечаем приветствием, а не «не понял»
+const SKILL_NAME_LOW = new Set(["передай сообщение", "передать сообщение", "передавай сообщение", "передаю сообщение", "семейный телеграф", "телеграф"]);
 
 const PEOPLE = {
   oleg: { name: "Олег", dative: "Олегу", genitive: "Олега", aliases: ["олег", "олегу", "олега", "олегом", "олежка", "олежке"] },
@@ -97,7 +99,7 @@ function reply(text, tts, { end = true, state = null } = {}) {
 
 function helpText() {
   const names = Object.values(PEOPLE).map((p) => p.dative).join(" или ");
-  return `Семейный телеграф. Скажи: передай ${names.split(" или ")[0]} текст сообщения. Или: прочитай сообщения.`;
+  return `Передаю сообщения. Скажи: «передай ${names}» и текст. Или: «прочитай сообщения».`;
 }
 
 // ---------- журнал (KV) ----------
@@ -155,6 +157,8 @@ async function handle(body, env) {
   if (low.trim() === "" && Object.keys(sessState).length === 0) return reply(helpText(), null, { end: false });
 
   let { recipient, text } = parseSend(utterance);
+
+  if (recipient === null && !sessState.step && SKILL_NAME_LOW.has(low)) return reply(helpText(), null, { end: false });
 
   if (recipient === null && sessState.step === "await_text") {
     recipient = sessState.to;

@@ -108,15 +108,21 @@ t("«прочитай от Ани» — только от Ани", async () => {
   assert.match(r.response.text, /^От Олега: тестовое от олега$/);
 });
 
+t("«передай сообщение» (имя навыка) → приветствие", async () => {
+  const r = await say("передай сообщение");
+  assert.match(r.response.text, /^Передаю сообщения\./);
+  assert.equal(r.response.end_session, false);
+});
+
 t("«помощь»", async () => {
   const r = await say("помощь");
-  assert.match(r.response.text, /^Семейный телеграф\./);
+  assert.match(r.response.text, /^Передаю сообщения\./);
   assert.equal(r.response.end_session, false);
 });
 
 t("пустая новая сессия → подсказка", async () => {
   const r = await say("");
-  assert.match(r.response.text, /^Семейный телеграф\./);
+  assert.match(r.response.text, /^Передаю сообщения\./);
 });
 
 t("чужой путь → 404", async () => {

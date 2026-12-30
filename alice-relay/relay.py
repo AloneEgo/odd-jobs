@@ -41,6 +41,8 @@ READ_WORDS = (
 CANCEL_WORDS = ("отмена", "отмени", "стоп", "ничего", "хватит", "выход", "выйти")
 HELP_WORDS = ("помощь", "помоги", "что ты умеешь", "что умеешь", "help", "навык")
 LEAD_WORDS = ("что", "чтобы", "чтоб", "как", "мол", "дескать", "следующее", "такое")
+# фразы, которыми Яндекс может позвать навык по имени: отвечаем приветствием, а не «не понял»
+SKILL_NAME_LOW = {"передай сообщение", "передать сообщение", "передавай сообщение", "передаю сообщение", "семейный телеграф", "телеграф"}
 
 DEFAULT_PEOPLE = {
     "oleg": {
@@ -246,8 +248,8 @@ class Relay:
     def help_text(self) -> str:
         names = " или ".join(p["dative"] for p in self.people.values())
         return (
-            f"Семейный телеграф. Скажи: передай {names.split(' или ')[0]} текст сообщения. "
-            "Или: прочитай сообщения."
+            f"Передаю сообщения. Скажи: «передай {names}» и текст. "
+            "Или: «прочитай сообщения»."
         )
 
     def handle(self, body: dict) -> dict:
@@ -272,6 +274,8 @@ class Relay:
 
         # 1. отправка: глагол + адресат
         recipient, text = self.parse_send(utterance)
+        if recipient is None and not sess_state.get("step") and low in SKILL_NAME_LOW:
+            return self.reply(self.help_text(), end=False)
 
         # 2. состояние «жду текст»
         if recipient is None and sess_state.get("step") == "await_text":
