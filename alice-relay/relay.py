@@ -258,6 +258,9 @@ class Relay:
         utterance = request.get("original_utterance") or request.get("command") or ""
         # кнопки тоже несут текст в payload/utterance
         low = norm(utterance)
+        # здоровья-чек Яндекс.Диалогов: после публикации шлют original_utterance="ping"
+        if low == "ping":
+            return {"response": {"text": "pong", "end_session": True}, "version": "1.0"}
 
         sess_state = {}
         st = ((body.get("state") or {}).get("session") or {}).get("value")

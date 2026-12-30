@@ -145,6 +145,8 @@ async function handle(body, env) {
   const session = body.session || {};
   const utterance = request.original_utterance || request.command || "";
   const low = norm(utterance);
+  // здоровья-чек Яндекс.Диалогов: после публикации шлют original_utterance="ping"
+  if (low === "ping") return { response: { text: "pong", end_session: true }, version: "1.0" };
 
   let sessState = {};
   const st = ((body.state || {}).session || {}).value;

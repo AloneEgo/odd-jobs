@@ -114,6 +114,11 @@ t("«передай сообщение» (имя навыка) → привет�
   assert.equal(r.response.end_session, false);
 });
 
+t("ping (проверка живости от Диалогов) → pong", async () => {
+  const r = await say("ping");
+  assert.equal(r.response.text, "pong");
+});
+
 t("«помощь»", async () => {
   const r = await say("помощь");
   assert.match(r.response.text, /^Передаю сообщения\./);
